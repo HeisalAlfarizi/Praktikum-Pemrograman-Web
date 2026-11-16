@@ -4,6 +4,12 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BukuController;
+
+
+// ==================================================
+// HALAMAN AWAL
+// ==================================================
 
 Route::get('/', function () {
     return view('welcome');
@@ -78,7 +84,7 @@ Route::get('/mahasiswa', function (Request $request) {
 })->name('mahasiswa.index');
 
 
-// CREATE
+// CREATE MAHASISWA
 Route::post('/mahasiswa', function (Request $request) {
     $data = $request->validate([
         'nim' => ['required', 'string', 'max:20'],
@@ -128,7 +134,7 @@ Route::post('/mahasiswa', function (Request $request) {
 })->name('mahasiswa.store');
 
 
-// FORM EDIT
+// FORM EDIT MAHASISWA
 Route::get('/mahasiswa/{id}/edit', function ($id) {
     try {
         $pdo = DB::connection()->getPdo();
@@ -161,7 +167,7 @@ Route::get('/mahasiswa/{id}/edit', function ($id) {
 })->name('mahasiswa.edit');
 
 
-// UPDATE
+// UPDATE MAHASISWA
 Route::put('/mahasiswa/{id}', function (Request $request, $id) {
     $data = $request->validate([
         'nim' => ['required', 'string', 'max:20'],
@@ -217,7 +223,7 @@ Route::put('/mahasiswa/{id}', function (Request $request, $id) {
 })->name('mahasiswa.update');
 
 
-// DELETE
+// DELETE MAHASISWA
 Route::delete('/mahasiswa/{id}', function ($id) {
     try {
         $pdo = DB::connection()->getPdo();
@@ -241,3 +247,14 @@ Route::delete('/mahasiswa/{id}', function ($id) {
         return back()->with('gagal', 'Data gagal dihapus.');
     }
 })->name('mahasiswa.destroy');
+
+
+// ==================================================
+// MODUL 9: ROUTE BUKU (MVC)
+// ==================================================
+
+// Menampilkan daftar buku dan pencarian
+Route::get('/buku', [BukuController::class, 'index']);
+
+// Menampilkan detail buku berdasarkan kode
+Route::get('/buku/{kode}', [BukuController::class, 'show']);

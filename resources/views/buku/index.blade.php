@@ -8,6 +8,13 @@
 <body>
 
     <h1>Daftar Buku</h1>
+    <p>Masuk sebagai {{ auth()->user()->name }}</p>
+
+<form method="POST" action="{{ route('logout') }}">
+    @csrf
+
+    <button type="submit">Keluar</button>
+</form>
     <p>Praktikum Pemrograman Web</p>
 
     <!-- Pesan berhasil -->

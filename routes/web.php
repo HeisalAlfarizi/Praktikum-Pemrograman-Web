@@ -15,6 +15,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+
+// ==================================================
+// MODUL SEBELUMNYA: CRUD MAHASISWA
+// ==================================================
+
 // READ, PENCARIAN, DAN FILTER
 Route::get('/mahasiswa', function (Request $request) {
     try {
@@ -250,11 +255,7 @@ Route::delete('/mahasiswa/{id}', function ($id) {
 
 
 // ==================================================
-// MODUL 9: ROUTE BUKU (MVC)
+// MODUL 10: ROUTE BUKU (RESOURCE CONTROLLER)
 // ==================================================
 
-// Menampilkan daftar buku dan pencarian
-Route::get('/buku', [BukuController::class, 'index']);
-
-// Menampilkan detail buku berdasarkan kode
-Route::get('/buku/{kode}', [BukuController::class, 'show']);
+Route::resource('buku', BukuController::class)->except('show');

@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Http\Request;
@@ -256,7 +255,7 @@ Route::delete('/mahasiswa/{id}', function ($id) {
 
 
 // ==================================================
-// MODUL 10: ROUTE BUKU (RESOURCE CONTROLLER)
+// MODUL 10-12: ROUTE BUKU DAN OTORISASI MULTI-ROLE
 // ==================================================
 
 Route::get('/login', [LoginController::class, 'show'])
@@ -269,5 +268,17 @@ Route::post('/logout', [LoginController::class, 'logout'])
     ->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::resource('buku', BukuController::class)->except('show');
+
+    // ADMIN DAN PEMBACA DAPAT MELIHAT DAFTAR BUKU
+    Route::get('/buku', [BukuController::class, 'index'])
+        ->name('buku.index');
+
+    // HANYA ADMIN YANG DAPAT MENGELOLA BUKU
+    Route::middleware('can:kelola-buku')->group(function () {
+
+        Route::resource('buku', BukuController::class)
+            ->except(['index', 'show']);
+
+    });
+
 });

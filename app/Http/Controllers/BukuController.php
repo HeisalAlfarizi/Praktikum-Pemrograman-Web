@@ -11,26 +11,33 @@ use Illuminate\Validation\Rule;
 
 class BukuController extends Controller
 {
-    // Menampilkan seluruh buku
+    // Menampilkan daftar buku dengan filter GET (Modul 14)
     public function index(Request $request): View
-{
-    $cari = $request->query('cari');
+    {
+        $filter = $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
+        ]);
 
-    $bukus = Buku::with('kategori')
-        ->when($cari, function ($query, $cari) {
-            $query->where(function ($q) use ($cari) {
-                $q->where('kode', 'like', "%{$cari}%")
-                  ->orWhere('judul', 'like', "%{$cari}%");
-            });
-        })
-        ->orderBy('id')
-        ->get();
+        $cari = trim((string) ($filter['cari'] ?? ''));
+        $kategoriId = $filter['kategori_id'] ?? null;
 
-    return view('buku.index', [
-        'bukus' => $bukus,
-        'cari' => $cari,
-    ]);
-}
+        $kategoris = Kategori::orderBy('nama')->get();
+        $bukus = Buku::with('kategori')
+            ->when($cari !== '', fn ($q) =>
+                $q->where('judul', 'like', '%'.$cari.'%'))
+            ->when($kategoriId, fn ($q, $id) =>
+                $q->where('kategori_id', $id))
+            ->orderBy('kode')
+            ->get();
+
+        return view('buku.index', compact(
+            'bukus',
+            'kategoris',
+            'cari',
+            'kategoriId'
+        ));
+    }
 
     // Menampilkan form tambah buku
     public function create(): View
